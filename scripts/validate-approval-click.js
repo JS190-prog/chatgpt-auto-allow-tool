@@ -153,6 +153,13 @@ for (const [allowedTools, shouldClick] of [["read", false], ["read_status", true
   assert.equal(h.requests.length, shouldClick ? 1 : 0, `allowedTools "${allowedTools}" must match whole names only`);
   checks += 1;
 }
+for (const [allowedTools, tool, shouldClick] of [["read", "read-and-delete", false], ["delete", "read-and-delete", false],
+  ["read-and-delete", "read-and-delete", true], ["read_status", "- read_status -", true]]) {
+  const h = harness({ allowedTools, cardText: `ChatGPT ${tool} 사용 허용하기 Allow Deny` });
+  h.ctx.scan(); h.flush();
+  assert.equal(h.requests.length, shouldClick ? 1 : 0, `allowedTools "${allowedTools}" must not match part of "${tool}"`);
+  checks += 1;
+}
 for (const options of [{ enabled: false }, { allowedTools: "different_tool" }, { deniedKeywords: "read_status" }]) {
   const h = harness(options);
   h.ctx.scan(); h.flush();

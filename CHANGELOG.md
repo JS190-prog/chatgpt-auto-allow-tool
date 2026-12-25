@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix: the allowed-tool list approved hyphenated names that were not listed (`read` also approved `read-and-delete`). A tool listed by part of a hyphenated name must now be listed by its full name.
+- Fix: reopening the popup during a plugin refresh showed stale progress and left the refresh button disabled.
+
 ## 0.5.20
 
 - Fix: automatic continuation never triggered. ChatGPT's assistant heading now reads "ChatGPT said:ChatGPT" (a print-only span is appended), so the exact-text match found no assistant response; the `data-conversation-role="assistant"` attribute is used instead. Generation is now detected from the composer's `Stop` button (no test id any more) and the turn's `data-talvt-turn-state`, instead of waiting for completion-button labels.
