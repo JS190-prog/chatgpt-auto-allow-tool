@@ -106,7 +106,8 @@ function bootContent(pathname) {
 
 function plain(value) { return JSON.parse(JSON.stringify(value)); }
 
-function bootPopup() {
+function bootPopup(tabState = { status: "idle" }) {
+  const intervals = [];
   const elements = new Map();
   const context = {
     chrome: {
@@ -114,7 +115,7 @@ function bootPopup() {
       storage: { sync: { get: () => new Promise(() => {}), set: async () => {} } },
       tabs: {
         query: async () => [{ id: 42 }],
-        sendMessage: async () => ({ status: "idle" })
+        sendMessage: async () => tabState
       }
     },
     document: {
@@ -126,12 +127,12 @@ function bootPopup() {
         return elements.get(selector);
       }
     },
-    window: { setInterval: () => 0, clearInterval() {} }
+    window: { setInterval: (_callback, ms) => intervals.push(ms), clearInterval() {} }
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync("settings.js", "utf8"), context);
   vm.runInContext(fs.readFileSync("popup.js", "utf8"), context);
-  return { context, elements };
+  return { context, elements, intervals };
 }
 
 async function main() {
@@ -197,6 +198,11 @@ async function main() {
   assert.strictEqual(claims.filter(result => result.options).length, 1,
     "simultaneous resume requests must not duplicate a sweep");
   assert.strictEqual((await popup.context.sendToActiveTab("get-plugin-refresh-state")).status, "idle");
+
+  // A popup opened while a sweep is already running must keep following it.
+  const reopened = bootPopup({ status: "running", total: 3, clicked: 1, skipped: 0 });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.ok(reopened.intervals.includes(750), "a reopened popup must poll the running sweep");
 
   content.window.location.pathname = "/settings/plugins-settings";
   content.waitForCondition = async (predicate) => {

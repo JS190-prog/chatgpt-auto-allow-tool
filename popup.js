@@ -178,5 +178,7 @@ loadSettings().then(
   () => updateAutoContinueTabState(),
   () => updateAutoContinueTabState()
 );
+// Follow a sweep that is already running; an idle answer stops the timer again.
+startRefreshStateUpdates();
 updateRefreshState();
 window.setInterval(updateAutoContinueTabState, 1000);

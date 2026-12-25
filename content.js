@@ -677,11 +677,14 @@ function passesToolAllowList(cardText) {
 // "thread_delete".
 function containsToolName(cardText, toolName) {
   const isNameChar = (char) => Boolean(char) && /[\p{L}\p{N}_]/u.test(char);
+  // A hyphen with a name character behind it is part of a longer name
+  // ("read-and-delete"), not a boundary.
+  const isHyphenJoin = (at, beyond) => cardText[at] === "-" && isNameChar(cardText[beyond]);
   let index = cardText.indexOf(toolName);
   while (index !== -1) {
-    const before = cardText[index - 1];
-    const after = cardText[index + toolName.length];
-    if (!isNameChar(before) && !isNameChar(after)) {
+    const end = index + toolName.length;
+    if (!isNameChar(cardText[index - 1]) && !isNameChar(cardText[end]) &&
+        !isHyphenJoin(index - 1, index - 2) && !isHyphenJoin(end, end + 1)) {
       return true;
     }
     index = cardText.indexOf(toolName, index + 1);
